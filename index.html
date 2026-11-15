@@ -354,7 +354,7 @@
   var F_CODE = 'c', F_NAME = 'n', F_LEAF = 'l', F_LEVEL = 'v';
 
   var DEFAULT_PRIMARY_SOURCES = [
-    { name: "Росстат (ОКПД2)", url: "https://rosstat.gov.ru/classification", role: "primary" }
+    { name: "Росстат", url: "https://rosstat.gov.ru/classification", role: "primary" }
   ];
   var DEFAULT_SECONDARY_SOURCES = [
     { name: "КонсультантПлюс", url: "https://www.consultant.ru/document/cons_doc_LAW_163703/", role: "secondary" },
@@ -720,14 +720,27 @@
     }
 
     var allSources = DEFAULT_PRIMARY_SOURCES.concat(DEFAULT_SECONDARY_SOURCES);
+    
+    // Функция очистки технических названий архивов
+    function cleanSourceName(name) {
+      if (!name) return '';
+      return name
+        .replace(/\s*\(архив.*?\)/ig, '')
+        .replace(/\s*\(OKPD2\.rar\)/ig, '')
+        .replace(/OKPD2\.rar/ig, '')
+        .trim();
+    }
+
     if (META && Array.isArray(META.primary_sources)){
       META.primary_sources.forEach(function(src){
         if (!src || !src.url) return;
         var existing = allSources.find(function(d){ return d.url === src.url; });
+        var cleanName = cleanSourceName(src.name);
+        
         if (existing) {
-          if (src.name) existing.name = src.name;
+          if (cleanName) existing.name = cleanName;
         } else {
-          allSources.push(src);
+          allSources.push({ name: cleanName || src.name, url: src.url, role: src.role });
         }
       });
     }
